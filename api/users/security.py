@@ -10,8 +10,6 @@ def is_hashed(stored: str) -> bool:
 
 
 def verify_password(raw_password: str, stored: str) -> bool:
-  if not stored:
-    return False
   if not is_hashed(stored):
-    return stored == raw_password
+    return False
   return check_password_hash(stored, raw_password)
