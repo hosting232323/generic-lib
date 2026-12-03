@@ -58,7 +58,7 @@ python -m src --production
 from api import send_mail
 
 # User
-from api import register_user, login, ask_change_password, change_password, session_token_decorator
+from api.users import register_user, delete_user, ask_change_password, google_login
 
 # Storage
 from api import download_file, upload_file  # da deprecare?
