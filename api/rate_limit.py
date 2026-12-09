@@ -40,6 +40,13 @@ def account_key(account) -> str:
   return hashlib.sha256(str(account).strip().lower().encode()).hexdigest()
 
 
+def login_key(account) -> str:
+  # Il blocco e' per nome utente + IP: chi conosce solo il nome utente non puo'
+  # tenere fuori il titolare dal suo IP. Il prefisso e' l'hash del nome utente, cosi'
+  # lo sblocco da amministratore li toglie tutti con un solo LIKE.
+  return f'{account_key(account)}:{client_ip()}'
+
+
 def lock_seconds(attempts: int) -> int:
   if attempts < LOCK_FREE_ATTEMPTS:
     return 0
@@ -89,7 +96,7 @@ def build_rate_limit(counter_model, session_factory=Session):
     return account is not None and rate_limited(account_key(account), f'{scope}-account', max_per_account)
 
   def login_blocked(account) -> bool:
-    key = account_key(account)
+    key = login_key(account)
     with session_factory() as session:
       query = select(table.c.attempts, table.c.updated_at).where(_row(LOGIN_ACCOUNT_SCOPE, key, 0))
       current = session.execute(query).first()
@@ -118,7 +125,9 @@ def build_rate_limit(counter_model, session_factory=Session):
     return False
 
   def login_succeeded(account):
-    unlock_account(account)
+    with session_factory() as session:
+      session.execute(delete(table).where(_row(LOGIN_ACCOUNT_SCOPE, login_key(account), 0)))
+      session.commit()
     with session_factory() as session:
       session.execute(
         update(table)
@@ -128,8 +137,15 @@ def build_rate_limit(counter_model, session_factory=Session):
       session.commit()
 
   def unlock_account(account):
+    # Toglie il blocco da ogni IP (anche le righe senza IP di prima di questa versione).
     with session_factory() as session:
-      session.execute(delete(table).where(_row(LOGIN_ACCOUNT_SCOPE, account_key(account), 0)))
+      session.execute(
+        delete(table).where(
+          table.c.scope == LOGIN_ACCOUNT_SCOPE,
+          table.c.bucket_start == 0,
+          table.c.ip.like(f'{account_key(account)}%'),
+        )
+      )
       session.commit()
 
   return SimpleRateLimit(rate_limited, too_many_requests, login_blocked, login_succeeded, unlock_account)

@@ -114,6 +114,24 @@ def test_success_unlocks_the_account():
   assert not limiter.login_blocked('user@test.it')
 
 
+def test_lock_is_per_ip_so_a_stranger_cannot_lock_the_owner_out():
+  with app.test_request_context(headers={'CF-Connecting-IP': '198.51.100.7'}):
+    fail_until_locked('user@test.it')
+  assert not limiter.login_blocked('user@test.it')
+
+
+def test_unlock_account_clears_every_ip():
+  for ip in ['198.51.100.1', '198.51.100.2']:
+    with app.test_request_context(headers={'CF-Connecting-IP': ip}):
+      fail_until_locked('user@test.it')
+
+  limiter.unlock_account('USER@test.it')
+
+  for ip in ['198.51.100.1', '198.51.100.2']:
+    with app.test_request_context(headers={'CF-Connecting-IP': ip}):
+      assert not limiter.login_blocked('user@test.it')
+
+
 def test_old_failures_are_forgotten():
   fail_until_locked('user@test.it')
   age_locks(rate_limit_module.LOCK_MEMORY_SECONDS + 1)
@@ -142,5 +160,5 @@ def test_cleanup_drops_expired_rows(monkeypatch):
   with Session() as session:
     keys = {row.ip for row in session.execute(select(CounterRow)).scalars().all()}
   assert 'old' not in keys
-  assert account_key('user@test.it') not in keys
+  assert not any(key.startswith(account_key('user@test.it')) for key in keys)
   assert 'new' in keys
