@@ -19,7 +19,7 @@ def db_fetch_backup():
 
 
 def setup_project():
-  response = requests.get(f'https://fastsite.it/api/setup-project?project_type={sys.argv[1]}').json()
+  response = requests.get(f'https://fastsite.it/api/setup-project?project_type={sys.argv[1]}', timeout=60).json()
   if response['status'] == 'ko':
     raise Exception(response['message'])
 

@@ -1,0 +1,28 @@
+# Scansioni di sicurezza, sulle stesse pipeline dei test.
+.security:
+  stage: test
+  needs: []
+  interruptible: true
+  tags:
+    - test
+  rules:
+    - if: '$GITLAB_CI == "false"'
+    - if: '$CI_COMMIT_BRANCH != "main"'
+
+sast:
+  extends: .security
+  image: python:3.11
+  script:
+    - pip install bandit
+    - bandit -r api database_api console_scripts -ll
+
+secret_detection:
+  extends: .security
+  image:
+    name: ghcr.io/gitleaks/gitleaks:v8.28.0
+    entrypoint: [""]
+  variables:
+    # tutta la storia: un segreto committato e poi tolto resta leggibile
+    GIT_DEPTH: 0
+  script:
+    - gitleaks git --redact --verbose .
