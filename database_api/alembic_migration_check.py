@@ -37,7 +37,7 @@ def get_last_version(migrations) -> str:
     with open(os.path.join(folder, migration), 'r') as f:
       content = f.read()
     namespace = {}
-    exec(content, namespace)
+    exec(content, namespace)  # nosec B102 - le migrazioni del repo stesso
     if 'revision' in namespace and 'down_revision' in namespace:
       revisions.append(namespace['revision'])
       down_revisions.append(namespace['down_revision'])
