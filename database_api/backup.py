@@ -318,7 +318,7 @@ def _run_admin_sql(admin_url: str, sql: str):
 
 
 def _docker_pg_dump(db_url: str, filename: str):
-  container_path = f'/tmp/{filename}'
+  container_path = f'/tmp/{filename}'  # nosec B108 - percorso dentro il container, tolto subito dopo
   _run_in_container(['pg_dump', f'--dbname={db_url}', *PG_DUMP_FLAGS, '-f', container_path])
   try:
     _copy_from_container(container_path, filename)
@@ -327,7 +327,7 @@ def _docker_pg_dump(db_url: str, filename: str):
 
 
 def _docker_pg_restore(db_url: str, filename: str):
-  container_path = f'/tmp/{os.path.basename(filename)}'
+  container_path = f'/tmp/{os.path.basename(filename)}'  # nosec B108 - percorso dentro il container
   _copy_to_container(filename, container_path)
   try:
     _run_in_container(['pg_restore', f'--dbname={db_url}', *PG_RESTORE_FLAGS, container_path])

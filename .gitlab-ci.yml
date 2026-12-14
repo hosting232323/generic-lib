@@ -5,3 +5,4 @@ stages:
 include:
   - local: 'gitlab/housekeeping.yml'
   - local: 'gitlab/test.yml'
+  - local: 'gitlab/security.yml'

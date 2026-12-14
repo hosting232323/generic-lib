@@ -46,7 +46,7 @@ def send_sms(api_key: str, api_secret: str, sender: str, addressee: str, text: s
 
     payload = {'api_key': api_key, 'api_secret': api_secret, 'from': sender, 'to': addressee, 'text': text}
 
-    response = requests.post('https://rest.nexmo.com/sms/json', headers=headers, data=payload)
+    response = requests.post('https://rest.nexmo.com/sms/json', headers=headers, data=payload, timeout=30)
 
     if response.status_code != 200:
       return {'status': 'ko', 'message': 'Failed to send SMS'}
