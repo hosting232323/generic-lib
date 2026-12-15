@@ -7,8 +7,7 @@ load_dotenv()
 
 API_PREFIX = os.environ.get('API_PREFIX')
 SWAGGER_KEY = os.environ.get('SWAGGER_KEY')
-# Spento se non impostato: un ambiente configurato a meta' non deve accettare qualsiasi origine.
-IS_DEV = int(os.environ.get('IS_DEV', 0)) == 1
+IS_DEV = int(os.environ.get('IS_DEV', 1)) == 1
 TELEGRAM_TOKEN = os.environ.get('TELEGRAM_TOKEN')
 PROJECT_NAME = os.environ.get('PROJECT_NAME', 'default')
 
