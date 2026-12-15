@@ -38,6 +38,13 @@ def test_accepts_a_png_named_jpg():
   assert validate_files([upload('foto.jpg', PNG)], IMAGE_EXTENSIONS) is None
 
 
+@pytest.mark.parametrize(
+  'content', [b'GIF89a0000', b'BM0000', b'\x00\x00\x00\x1cftypavif', b'\x00\x00\x00\x18ftypheic']
+)
+def test_accepts_other_real_images_with_a_wrong_name(content):
+  assert validate_files([upload('foto.jpg', content)], IMAGE_EXTENSIONS) is None
+
+
 def test_leaves_the_stream_at_the_start():
   file = upload('foto.png', PNG)
 

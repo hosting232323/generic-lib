@@ -26,9 +26,17 @@ def get_extension(file) -> str:
   return '' if index < 0 else name[index + 1 :].lower()
 
 
+# Anche i formati che non sono fra le estensioni ammesse: un'immagine vera col nome
+# sbagliato (un AVIF o un GIF salvato come .jpg) non e' un rischio e si continua ad accettare.
+IMAGE_SIGNATURES = (b'\xff\xd8\xff', b'\x89PNG\r\n\x1a\n', b'GIF87a', b'GIF89a', b'BM')
+IMAGE_BRANDS = (b'avif', b'avis', b'heic', b'heix', b'mif1', b'msf1')
+
+
 def is_image(header: bytes) -> bool:
-  return header.startswith((b'\xff\xd8\xff', b'\x89PNG\r\n\x1a\n')) or (
-    header[:4] == b'RIFF' and header[8:12] == b'WEBP'
+  return (
+    header.startswith(IMAGE_SIGNATURES)
+    or (header[:4] == b'RIFF' and header[8:12] == b'WEBP')
+    or (header[4:8] == b'ftyp' and header[8:12] in IMAGE_BRANDS)
   )
 
 
